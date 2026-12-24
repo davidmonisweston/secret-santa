@@ -1,0 +1,14 @@
+.env
+*.env
+instance/
+__pycache__/
+*.pyc
+.venv/
+.taste-skill/
+.pytest_cache/
+
+# Local only: real hosts, private notes, assistant settings
+private/
+deploy/deploy.env
+inbox/
+.claude/

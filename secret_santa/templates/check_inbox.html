@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Check your inbox 📬{% endblock %}
+{% block main %}
+<div class="center-page">
+  <div class="tag notched">
+    <span class="emoji-big">📬</span>
+    <h2>Nearly there!</h2>
+    <p class="lead" style="margin-top:18px">We've emailed <strong>{{ email }}</strong> a link. Click it to lock in your spot for {{ event.title }}.</p>
+    <p class="small" style="color:var(--ink-soft)">Nothing after a few minutes? Check your spam folder, the elves sometimes end up there.</p>
+  </div>
+</div>
+{% endblock %}

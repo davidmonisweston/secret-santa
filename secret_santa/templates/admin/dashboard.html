@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My exchanges · Secret Santa{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block nav %}{% include "admin/_nav.html" %}{% endblock %}
+{% block main %}
+<div class="admin-head">
+  <div>
+    <h1>Your exchanges 🎄</h1>
+    <p class="meta">Signed in as {{ g.email }}</p>
+  </div>
+  {% if can_create %}<a class="btn gold" href="{{ url_for('admin.new_event') }}">Start a new exchange</a>{% endif %}
+</div>
+{% if events %}
+  <div class="event-list">
+    {% for e in events %}
+      <a class="event-card" href="{{ url_for('admin.event', slug=e.slug) }}">
+        <div class="stripe"></div>
+        <span class="pill {{ 'in' if e.status == 'drawn' else 'wait' }}">{{ 'Names drawn' if e.status == 'drawn' else 'Signing up' }}</span>
+        <h2>{{ e.title }}</h2>
+        <p>{{ e.org_name }}. Gift swap on {{ e.exchange_at | day }}.</p>
+        {% set m = mine.get(e.id) %}
+        {% if m and m.status in ('invited', 'pending') and phase(e) != 'wrapped' %}<p class="small"><span class="pill wait">Your tag isn't filled in yet</span></p>{% endif %}
+        <p class="small"><strong>{{ e.confirmed }}</strong> in. You're {{ 'the owner' if e.role == 'owner' else ('an editor' if e.role == 'editor' else 'a viewer') }}.</p>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="max-width:640px">
+    <h2>Nothing here yet</h2>
+    {% if can_create %}
+      <p>Start your first exchange. It takes about two minutes, and most of that is choosing the budget.</p>
+      <a class="btn" href="{{ url_for('admin.new_event') }}">Start a new exchange</a>
+    {% else %}
+      <p>You're not helping run any exchanges yet. Ask an organiser to add you, or ask the site owner to let you start your own.</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

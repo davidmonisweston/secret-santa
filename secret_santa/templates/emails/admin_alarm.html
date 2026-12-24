@@ -1,0 +1,6 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import h %}
+{% block body %}{{ h('Something needs a look ⚠️') }}
+<p>The Secret Santa site spotted a problem it can't fix on its own:</p>
+<ul>{% for p in problems %}<li style="margin-bottom:8px">{{ p }}</li>{% endfor %}</ul>
+<p>The server log has the details: <code>journalctl -u secret-santa-tick</code>. You'll hear again in six hours if it's still stuck.</p>
+{% endblock %}

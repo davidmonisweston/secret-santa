@@ -1,0 +1,5 @@
+<a href="{{ url_for('admin.dashboard') }}">My exchanges</a>
+<form method="post" action="{{ url_for('admin.logout') }}" style="display:inline">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <button class="linkish" type="submit" style="font-weight:600">Sign out</button>
+</form>

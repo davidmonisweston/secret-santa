@@ -1,0 +1,4 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block body %}{{ h('Did Santa deliver? 🎅') }}
+<p>Hi {{ participant.name | first_name }}! We hope {{ event.title }} was a cracker. Let your Secret Santa know their gift landed, and send a thank-you if you like.{% if event.reveal_santas %} You can also find out who it was…{% endif %}</p>
+{{ button(url, 'Say thanks 💌', '#ffc83d', '#0a2a1f') }}{% endblock %}

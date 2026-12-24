@@ -1,0 +1,38 @@
+<svg viewBox="0 0 400 400" role="img" aria-label="A wobbly stack of wrapped presents">
+  <defs>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3" fill="#fff" opacity=".35"/></pattern>
+    <pattern id="stripes" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="20" fill="#fff" opacity=".18"/></pattern>
+    <radialGradient id="glow" cx="50%" cy="60%" r="50%"><stop offset="0" stop-color="#ffc83d" stop-opacity=".45"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="200" cy="225" r="170" fill="url(#glow)"/>
+  <!-- bottom: big red -->
+  <g transform="rotate(-3 200 300)">
+    <rect x="70" y="230" width="260" height="140" rx="14" fill="#ff3b4e"/>
+    <rect x="70" y="230" width="260" height="140" rx="14" fill="url(#dots)"/>
+    <rect x="182" y="230" width="36" height="140" fill="#ffc83d"/>
+    <rect x="60" y="214" width="280" height="34" rx="10" fill="#d81f35"/>
+    <rect x="182" y="214" width="36" height="34" fill="#ffc83d"/>
+  </g>
+  <!-- middle: mint -->
+  <g transform="rotate(5 200 180)">
+    <rect x="110" y="128" width="180" height="96" rx="12" fill="#b9f3dc"/>
+    <rect x="110" y="128" width="180" height="96" rx="12" fill="url(#stripes)"/>
+    <rect x="186" y="128" width="28" height="96" fill="#ff3b4e"/>
+    <rect x="102" y="114" width="196" height="26" rx="8" fill="#8ee3c2"/>
+    <rect x="186" y="114" width="28" height="26" fill="#ff3b4e"/>
+  </g>
+  <!-- top: gold -->
+  <g transform="rotate(-8 200 90)">
+    <rect x="148" y="62" width="104" height="58" rx="10" fill="#ffc83d"/>
+    <rect x="190" y="62" width="20" height="58" fill="#0b3d2e"/>
+    <path d="M200 62 C 170 30, 140 50, 170 64 Z M200 62 C 230 30, 260 50, 230 64 Z" fill="#0b3d2e"/>
+    <circle cx="200" cy="62" r="9" fill="#13573f"/>
+  </g>
+  <!-- tag on a string -->
+  <path d="M320 240 C 350 250, 360 280, 352 300" fill="none" stroke="#fff" stroke-width="3"/>
+  <g transform="rotate(16 352 320)">
+    <path d="M330 300 h44 v50 h-44 l-12 -25 z" fill="#fff"/>
+    <circle cx="331" cy="325" r="4" fill="#0b3d2e"/>
+    <text x="352" y="330" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="14" fill="#0b3d2e" text-anchor="middle">?!</text>
+  </g>
+</svg>

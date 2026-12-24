@@ -1,0 +1,5 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import h %}
+{% block body %}{{ h('A message was reported 🚩') }}
+<p><strong>{{ reporter.name or reporter.email }}</strong> reported an anonymous message they received in {{ event.title }}:</p>
+<p style="background:#ffe0e3;border-radius:16px;padding:16px 18px;font-size:16px">"{{ body }}"</p>
+<p style="color:#3d5a4f;font-size:14px">We don't show who sent it, to keep the pairings secret. If you need to step in, talk to {{ reporter.name | first_name }} first.</p>{% endblock %}

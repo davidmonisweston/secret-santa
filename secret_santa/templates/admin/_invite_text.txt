@@ -1,0 +1,8 @@
+🎅 {{ event.title }} is go!
+
+Fancy a Secret Santa? You'll get one name, buy them one nice thing (max {{ money(event) }}), and spend December being mysterious.
+
+🗓️ Names drawn: {{ event.draw_at | nice }}
+🎁 Gift swap: {{ event.exchange_at | nice }}{% if event.location_name %} at {{ event.location_name }}{% endif %}
+
+Join here (takes a minute, no passwords): {{ signup_url }}

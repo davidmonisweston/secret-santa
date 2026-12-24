@@ -1,0 +1,6 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block preheader %}A swap went through, so the latecomer has someone to buy for.{% endblock %}
+{% block body %}{{ h('Latecomer squeezed in 🎉') }}
+<p><strong>{{ latecomer.name }}</strong> is now in the draw for {{ event.title }}. Someone agreed to swap, so {{ latecomer.name | first_name }} has a person to buy for and a Santa buying for them. Everyone else who was asked has been told it's sorted.</p>
+<p>As always, this email doesn't say who swapped or who has whom.</p>
+{{ button(url, 'Open the exchange') }}{% endblock %}

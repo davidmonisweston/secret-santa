@@ -1,0 +1,6 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block preheader %}Someone has stepped in, so please keep your original person.{% endblock %}
+{% block body %}{{ h('All sorted, thank you 🧝') }}
+<p>Hi {{ participant.name | first_name }}. Thanks for being open to helping {{ latecomer.name | first_name }}. Someone else has already stepped in, so there's nothing for you to do.</p>
+<p>Please keep buying for your original person. Nothing has changed for you.</p>
+{{ button(url, 'See who you have') }}{% endblock %}

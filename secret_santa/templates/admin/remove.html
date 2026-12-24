@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Remove {{ p.name or p.email }}{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block nav %}{% include "admin/_nav.html" %}{% endblock %}
+{% block main %}
+<div class="center-page">
+  <div class="tag notched">
+    <span class="emoji-big">👋</span>
+    <h2>Take {{ p.name or p.email }} out?</h2>
+    {% if in_draw %}
+      <p class="lead" style="margin-top:18px">Names are drawn, so the person buying for {{ p.name | first_name }} will be given {{ p.name | first_name }}'s person instead. Nobody else changes, and you still won't see who's who.</p>
+      {% if santa_bought %}
+        <p class="toast bad">Heads up: whoever was buying for {{ p.name | first_name }} has already bought a gift. They'll need to keep it for next year, or regift it. 🎁</p>
+      {% endif %}
+    {% else %}
+      <p class="lead" style="margin-top:18px">They won't be included in the draw and won't get any more emails.</p>
+    {% endif %}
+    <form method="post" style="display:grid;gap:12px;margin-top:20px">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn" type="submit">Yes, remove them</button>
+      <a class="btn ghost" href="{{ url_for('admin.event', slug=event.slug) }}#people">Keep them in</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

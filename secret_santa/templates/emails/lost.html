@@ -1,0 +1,4 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block body %}{{ h('Here are your links 🔗') }}
+<p>Each one is personal to you, so keep it to yourself.</p>
+{% for title, url in links %}{{ button(url, title) }}{% endfor %}{% endblock %}

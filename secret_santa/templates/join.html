@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import details_form, countdown, guidelines %}
+{% block title %}Join {{ event.title }} 🎁{% endblock %}
+{% block main %}
+<div class="me-grid">
+  <section class="hello">
+    <p class="lead" style="margin-bottom:10px">{{ event.org_name }} presents</p>
+    <h1 class="duty">{{ event.title }}</h1>
+    {% if phase(event) == 'signup' %}
+      <p class="lead">{% if count == 0 %}Be the first to say yes!{% else %}{{ count }} {{ 'person has' if count == 1 else 'people have' }} already said yes.{% endif %} Names come out of the hat in:</p>
+      {{ countdown(event.draw_at, 'Time until names are drawn') }}
+      <a class="btn jump" href="#join-form">Count me in 🎁</a>
+    {% else %}
+      <p class="lead">Names have already been drawn, but there's still time. Sign up and an organiser will squeeze you in. 🛷</p>
+    {% endif %}
+    <div class="panel" style="margin-top:32px">
+      <h2>The small print</h2>
+      {% include "_event_facts.html" %}
+    </div>
+    <div class="panel">
+      <h2>House rules</h2>
+      {{ guidelines(event) }}
+    </div>
+  </section>
+  <section class="tag notched" id="join-form" aria-labelledby="join-h">
+    <span class="to">To: whoever ends up with you</span>
+    <h2 id="join-h" style="margin:8px 0 24px">Tell your Santa about you</h2>
+    {{ details_form(event, details, errors, url_for('public.join', token=event.signup_token), email_field=true, email=email, honeypot=true) }}
+  </section>
+</div>
+{% endblock %}

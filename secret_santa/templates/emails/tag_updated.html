@@ -1,0 +1,5 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block preheader %}Your giftee changed their likes, sizes or delivery details.{% endblock %}
+{% block body %}{{ h('Heads up: their tag changed ✏️') }}
+<p>Hi {{ participant.name | first_name }}. The person you're buying for has updated their gift tag. It might be a new wishlist, a size, or where the gift should go. Have a quick look before you buy (or post!).</p>
+{{ button(url, 'See their latest tag') }}{% endblock %}

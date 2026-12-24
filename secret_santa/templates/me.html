@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% from "_macros.html" import details_form, countdown, guidelines %}
+{% block title %}{{ event.title }} · {{ p.name | first_name if p.name else 'You' }}{% endblock %}
+{% block main %}
+{% set d = details if details is defined else p %}
+{% set errs = errors if errors is defined else {} %}
+
+{# ------------------------------------------------ not answered yet / changing their mind #}
+{% if p.status in ('invited', 'declined') and (p.status == 'invited' or editing) and phase != 'wrapped' %}
+<div class="me-grid">
+  <section class="hello">
+    <p class="lead" style="margin-bottom:10px">{{ event.org_name }} presents</p>
+    <h1 class="duty">You're invited to {{ event.title }} 🎁</h1>
+    <p class="lead">{% if count == 0 %}Be the first one in! Fill in the tag{% else %}{{ count }} {{ 'person is' if count == 1 else 'people are' }} in so far. Fill in the tag to join them{% endif %}, or bow out below. <strong>You are not in yet</strong>: press Count me in 🎁 at the bottom of your tag. No hard feelings, we promise.</p>
+    {% if phase == 'signup' %}{{ countdown(event.draw_at, 'Time until names are drawn') }}{% endif %}
+    <a class="btn jump" href="#in-form">Fill in my tag ✏️</a>
+    <div class="panel" style="margin-top:32px"><h2>The small print</h2>{% include "_event_facts.html" %}</div>
+    {% if p.status == 'invited' %}
+    <div class="panel">
+      <h2>Not this year?</h2>
+      <p>One click and we'll stop emailing you about it.</p>
+      <form method="post" action="{{ url_for('public.opt_out', token=ptoken(p)) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn ghost" type="submit">I'm out, thanks 🙅</button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+  <section class="tag notched" id="in-form" aria-labelledby="in-h">
+    <span class="to">To: whoever ends up with you</span>
+    <h2 id="in-h" style="margin:8px 0 24px">My tag: fill this in to join</h2>
+    {{ details_form(event, d, errs, url_for('public.opt_in', token=ptoken(p))) }}
+  </section>
+</div>
+
+{# ------------------------------------------------ out #}
+{% elif p.status == 'declined' %}
+<div class="center-page">
+  <div class="tag notched">
+    <span class="emoji-big">🙅‍♀️</span>
+    {% if event.drawn_at and p.declined_at == event.drawn_at %}
+      <h2>The names have been drawn</h2>
+      <p class="lead" style="margin-top:18px">We didn't hear from you before the draw, so you're not in it. Still keen? Fill in your tag and an organiser will try to squeeze you in.</p>
+    {% else %}
+      <h2>You're out. No worries!</h2>
+      <p class="lead" style="margin-top:18px">We won't email you about {{ event.title }} again. Have a lovely, gift-admin-free December.</p>
+    {% endif %}
+    {% if phase != 'wrapped' %}
+      <a class="btn" href="{{ url_for('public.me', token=ptoken(p), edit=1) }}">{{ 'Count me in' if event.status == 'drawn' else 'Actually, count me in' }}</a>
+    {% endif %}
+  </div>
+</div>
+
+{# ------------------------------------------------ in #}
+{% else %}
+<div class="me-grid">
+  <section>
+    <div class="hello">
+      {% if recipient is defined %}
+        <h1 class="duty">Hi {{ p.name | first_name }}, you're on Santa duty 🎅</h1>
+        {% if phase == 'wrapped' %}
+          <p class="lead">The gift swap has happened. We hope it was a cracker. 🎉</p>
+        {% endif %}
+      {% elif phase == 'wrapped' %}
+        <h1>That's a wrap, {{ p.name | first_name }}! 🎉</h1>
+        <p class="lead">The gift swap has happened. Thanks for taking part.</p>
+      {% elif event.status == 'drawn' %}
+        <h1>You're in, {{ p.name | first_name }}! 🛷</h1>
+        <p class="lead">Names were drawn before you joined, so an organiser is working out how to squeeze you in. We'll email you as soon as you've got someone to buy for.</p>
+      {% else %}
+        <h1>You're in, {{ p.name | first_name }}! 🎉</h1>
+        <p class="lead">Names come out of the hat on {{ event.draw_at | nice }}. We'll email you the moment you've got someone.</p>
+        {{ countdown(event.draw_at, 'Time until names are drawn') }}
+      {% endif %}
+    </div>
+
+    {% if recipient is defined %}
+    {# -------- the present #}
+    <div class="present-wrap" data-present="{{ ptoken(p)[:10] }}-{{ recipient.id }}" id="your-giftee" style="margin-top:28px">
+      <button class="present" type="button" aria-label="Tap to unwrap: see who you're buying for">
+        <span class="box"></span><span class="lid"></span>
+        <svg class="bow" viewBox="0 0 120 70" aria-hidden="true"><path d="M60 52 C 20 -10, -10 40, 52 56 Z M60 52 C 100 -10, 130 40, 68 56 Z" fill="#ffc83d"/><circle cx="60" cy="54" r="11" fill="#ffb000"/></svg>
+        <span class="shake-label">Tap to unwrap 🎁</span>
+      </button>
+      <article class="gift-tag tag notched" tabindex="-1" aria-labelledby="giftee">
+        <span class="to">You're buying for</span>
+        <h2 class="recipient-name" id="giftee">{{ recipient.name }}</h2>
+        <dl class="facts">
+          <dt>Loves</dt><dd>{{ recipient.likes or "A mystery! Ask them a question below." }}</dd>
+          <dt>Hard nos</dt><dd>{{ recipient.dislikes or "None given. Living dangerously." }}</dd>
+          {% if recipient.wishlist_url %}<dt>Wishlist</dt><dd><a href="{{ recipient.wishlist_url }}" target="_blank" rel="noopener noreferrer">Open their wishlist ↗</a></dd>{% endif %}
+          {% if recipient.sizes %}<dt>Sizes</dt><dd>{{ recipient.sizes }}</dd>{% endif %}
+          <dt>Budget</dt><dd>{{ money(event) }}</dd>
+          <dt>Deliver to</dt>
+          <dd>{% if recipient.delivery == 'home' %}
+                <strong>Post it to them:</strong><br>{{ recipient.address | replace('\n', ', ') }}
+                <br><span class="small">Post it by {{ event.exchange_at | day }} at the latest, ideally a week before. Leave your name off the parcel!</span>
+              {% else %}
+                <strong>{{ event.location_name or 'The office' }}</strong>, by {{ event.exchange_at | nice }}
+                {% if event.collection_info %}<br><span class="small">{{ event.collection_info }}</span>{% endif %}
+              {% endif %}</dd>
+        </dl>
+        <div style="margin-top:28px">
+          {% if p.bought_at %}
+            <div class="bought-yes"><span class="big">😇</span><span>Bought! You're on the nice list.
+              <form method="post" action="{{ url_for('public.bought', token=ptoken(p)) }}" style="display:inline">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="undo" value="1">
+                <button class="linkish small" type="submit">Undo</button></form></span></div>
+          {% elif phase == 'shopping' %}
+            <form method="post" action="{{ url_for('public.bought', token=ptoken(p)) }}">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <button class="btn block" type="submit">I've bought it! 🛍️</button>
+            </form>
+            <p class="small" style="margin-top:10px;color:var(--ink-soft)">Until you click this, we'll keep reminding you. Lovingly.</p>
+          {% endif %}
+        </div>
+      </article>
+    <div class="panel gift-tag" style="margin-top:28px">
+      <h2>Ask {{ recipient.name | first_name }} something 🤫</h2>
+      <p>They'll get your question by email, from "your Secret Santa". Your name is never shown.</p>
+      <div class="thread">
+        {% for m in giver_thread %}
+          <div class="bubble {{ 'mine' if m.sender == 'giver' else 'theirs' }}">
+            <span class="who">{{ 'You' if m.sender == 'giver' else recipient.name | first_name }}{{ ' said thank you 💌' if m.kind == 'thanks' }}</span>{{ m.body }}
+            {% if m.sender != 'giver' and not m.reported_at %}<form class="report" method="post" action="{{ url_for('public.report', token=ptoken(p), message_id=m.id) }}" data-confirm="Report this message to the organisers? They'll see the message, but not who sent it.">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="linkish" type="submit">Report</button></form>{% endif %}</div>
+        {% endfor %}
+      </div>
+      {% if phase == 'shopping' %}
+      <form class="ask" method="post" action="{{ url_for('public.ask', token=ptoken(p)) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label class="sr-only" for="ask-body">Your question</label>
+        <input id="ask-body" name="body" required maxlength="600" placeholder="Ask them anything…">
+        <button class="btn gold" type="submit">Send anonymously</button>
+      </form>
+      {% endif %}
+    </div>
+    </div>
+    <noscript><style>.present-wrap .present{display:none}.present-wrap .gift-tag{display:block}</style></noscript>
+
+    {% endif %}
+  </section>
+
+  <aside>
+    {% if recipient is defined and phase == 'shopping' %}
+    <div class="panel">
+      <h2>Gift swap in</h2>
+      {{ countdown(event.exchange_at, 'Time until the gift swap') }}
+      <p class="small" style="margin:14px 0 0">{{ event.exchange_at | nice }}{% if event.location_name %}, {{ event.location_name }}{% endif %}</p>
+    </div>
+    {% endif %}
+    {% if santa is defined %}
+    <div class="panel" id="from-your-santa">
+      {% if reveal %}
+        <h2>Your Santa was… {{ santa.name }}! 🥁</h2>
+      {% else %}
+        <h2>Your Secret Santa</h2>
+      {% endif %}
+      {% if recipient_thread %}
+        <div class="thread">
+          {% for m in recipient_thread %}
+            <div class="bubble {{ 'mine' if m.sender == 'recipient' else 'theirs' }}">
+              <span class="who">{{ 'You' if m.sender == 'recipient' else ('Your Santa' if not reveal else santa.name | first_name) }}</span>{{ m.body }}
+              {% if m.sender != 'recipient' and not m.reported_at %}<form class="report" method="post" action="{{ url_for('public.report', token=ptoken(p), message_id=m.id) }}" data-confirm="Report this message to the organisers? They'll see the message, but not who sent it.">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}"><button class="linkish" type="submit">Report</button></form>{% endif %}</div>
+          {% endfor %}
+        </div>
+      {% elif phase == 'shopping' %}
+        <p>Someone out there is shopping for you right now. If they send a question, it'll pop up here.</p>
+      {% endif %}
+      {% if phase == 'shopping' and recipient_thread %}
+        <form class="ask" method="post" action="{{ url_for('public.reply', token=ptoken(p)) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <label class="sr-only" for="reply-body">Reply to your Santa</label>
+          <input id="reply-body" name="body" required maxlength="600" placeholder="Reply to your Santa">
+          <button class="btn gold" type="submit">Reply</button>
+        </form>
+      {% endif %}
+      {% if phase == 'wrapped' %}
+        {% if not p.received_at %}
+          <p>Got your present? Tell your Santa it landed, and say thanks if you like. {{ "They'll stay anonymous." if not reveal }}</p>
+          <form method="post" action="{{ url_for('public.reply', token=ptoken(p)) }}" style="margin-bottom:12px">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="thanks">
+            <div class="field"><label for="thanks-body" class="sr-only">Thank-you note</label>
+              <textarea id="thanks-body" name="body" required maxlength="600" placeholder="Thank you! I love it. How did you know?!" style="width:100%;border:0;border-radius:12px;padding:14px;font:inherit;min-height:90px"></textarea></div>
+            <button class="btn gold" type="submit">Send thank-you 💌</button>
+          </form>
+          <form method="post" action="{{ url_for('public.received', token=ptoken(p)) }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <button class="linkish small" type="submit">Just mark it as received</button>
+          </form>
+        {% else %}
+          <p>🎁 Received. Nice one.</p>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="panel">
+      <h2>{{ 'Your tag' if not editing else 'Update your tag' }}</h2>
+      {% if editing and phase != 'wrapped' %}
+        {% if event.status == 'drawn' %}<p class="small" style="margin-top:0">Your Santa will see your changes straight away, and we'll give them a heads-up.</p>{% endif %}
+        <div class="tag" style="padding:24px">{{ details_form(event, d, errs, url_for('public.opt_in', token=ptoken(p)), submit='Save changes') }}</div>
+      {% else %}
+        <dl class="facts">
+          <dt>Name</dt><dd>{{ p.name }}</dd>
+          <dt>Loves</dt><dd>{{ p.likes or '–' }}</dd>
+          <dt>Hard nos</dt><dd>{{ p.dislikes or '–' }}</dd>
+          {% if p.wishlist_url %}<dt>Wishlist</dt><dd><a href="{{ p.wishlist_url }}" target="_blank" rel="noopener noreferrer">Your wishlist ↗</a></dd>{% endif %}
+          {% if p.sizes %}<dt>Sizes</dt><dd>{{ p.sizes }}</dd>{% endif %}
+          <dt>Delivery</dt><dd>{{ 'Posted to your home' if p.delivery == 'home' else (event.location_name or 'The office') }}</dd>
+        </dl>
+        {% if phase != 'wrapped' %}
+          <p style="margin-top:18px"><a class="btn small ghost" href="{{ url_for('public.me', token=ptoken(p), edit=1) }}">Edit my details</a></p>
+        {% endif %}
+        {% if event.status != 'drawn' %}
+          {# A page, not a pop-up: some in-app browsers never show confirm() pop-ups. #}
+          <p style="margin-top:12px"><a class="small" href="{{ url_for('public.opt_out', token=ptoken(p)) }}">Drop out</a></p>
+        {% elif phase == 'shopping' %}
+          <p class="small muted" style="margin-top:14px">Spotted a typo? Edit away: your Santa sees the latest version.</p>
+          {% if organisers %}<p class="small muted">Can't take part any more? Tell an organiser and they'll sort it quietly:
+            {% for o in organisers %}<a href="mailto:{{ o }}">{{ o }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h2>The small print</h2>
+      {% include "_event_facts.html" %}
+      <h3 style="margin:22px 0 12px">House rules</h3>
+      {{ guidelines(event) }}
+    </div>
+    <p class="small muted" style="margin-top:16px">This page is your personal link. Keep it to yourself, it's how we know it's you.</p>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h, facts %}
+{% block preheader %}{{ event.org_name }} Secret Santa: are you in? Open your page and press Count me in.{% endblock %}
+{% block body %}
+{% if participant.source == 'organiser' %}{{ h('Your gift tag is still blank ✏️') }}
+<p>You're down to take part in <strong>{{ event.title }}</strong> as well as organising it. To be in the draw on <strong>{{ event.draw_at | nice }}</strong>, fill in your tag so your Santa knows what to get you. Anyone without a tag by then sits this one out.</p>
+{{ facts(event) }}
+{{ button(url, 'Fill in my tag ✏️') }}
+<p>Just organising this year? That's fine too.</p>
+{{ button(url ~ '/out', 'Count me out 🙅', '#eef8f4', '#0a2a1f') }}
+{% else %}
+{% if event.status == 'drawn' %}{{ h('Fancy joining ' ~ event.title ~ '? 🎁') }}
+<p>{{ event.org_name }} is doing Secret Santa. Names have already been drawn, but it's not too late: say you're in and an organiser will squeeze you in, then you'll get someone to buy for.</p>
+{% elif reminder %}{{ h('Still deciding? 🤔') }}
+<p>Names come out of the hat on <strong>{{ event.draw_at | nice }}</strong>, and we haven't heard from you yet. In or out, it only takes a moment. Then we'll stop asking.</p>
+<p><strong>Opened the link before?</strong> You are not in until you fill in your tag and press <strong>Count me in 🎁</strong> at the bottom of the page.</p>
+{% else %}{{ h('You\'re invited to ' ~ event.title ~ ' 🎁') }}
+<p>{{ event.org_name }} is doing Secret Santa! You get one name, buy them one lovely thing within budget, and spend December being mysterious.</p>
+{% endif %}
+{{ facts(event) }}
+{{ button(url, 'Open my invitation 🎉') }}
+<p class="small">Two steps: open the page, then fill in your tag and press <strong>Count me in 🎁</strong>. You will get an email saying you are in.</p>
+<p>Not for you this year? That's completely fine. One click and we won't email you about it again.</p>
+{{ button(url ~ '/out', 'Not this year 🙅', '#eef8f4', '#0a2a1f') }}
+{% endif %}
+{% endblock %}

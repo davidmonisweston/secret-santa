@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · Secret Santa{% endblock %}
+{% block main %}
+<div class="center-page">
+  <div class="tag notched">
+    <span class="emoji-big">{{ '🦌' if code == 404 else '🙈' }}</span>
+    <h2>{{ heading }}</h2>
+    <p class="lead" style="margin-top:18px">{{ message }}</p>
+    {% if back %}<a class="btn" href="{{ back }}">Back to my page</a>{% else %}<a class="btn" href="{{ url_for('public.home') }}">Back to the North Pole</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

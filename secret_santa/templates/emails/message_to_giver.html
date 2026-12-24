@@ -1,0 +1,7 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block body %}{{ h('A thank-you from ' ~ (recipient.name | first_name) ~ ' 💌' if message_kind == 'thanks' else (recipient.name | first_name) ~ ' replied 💬') }}
+{% if question %}<p style="margin:0 0 6px;color:#3d5a4f;font-size:14px">You asked:</p>
+<p style="background:#ffc83d;border-radius:16px;padding:14px 18px;font-size:16px;margin:0 0 14px">"{{ question }}"</p>
+<p style="margin:0 0 6px;color:#3d5a4f;font-size:14px">{{ recipient.name | first_name }} said:</p>{% endif %}
+<p style="background:#b9f3dc;border-radius:16px;padding:16px 18px;font-size:18px;font-weight:700;word-break:break-word">"{{ body }}"</p>
+{{ button(url, 'Open my page') }}{% endblock %}

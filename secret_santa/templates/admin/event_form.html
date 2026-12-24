@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ 'Edit ' ~ event.title if event else 'New exchange' }} · Secret Santa{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block nav %}{% include "admin/_nav.html" %}{% endblock %}
+{% block main %}
+<div class="narrow">
+  <div class="admin-head"><h1>{{ 'Edit the details' if event else 'A new exchange 🎁' }}</h1></div>
+  <form class="card" method="post" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if ask %}
+    <section class="card latecomers" id="tell-everyone" style="margin:0 0 24px">
+      <h2>Email everyone about this? 📅</h2>
+      <p>You've changed {{ ask.changes | join(', ') }}. Nothing is saved yet. Do you want all {{ ask.people }} people taking part to get a "Change of plan" email?</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+        {# "No" comes first: pressing Enter in a box submits the first button, and that must not email everyone. #}
+        <button class="btn" type="submit" name="tell_everyone" value="no">Save without emailing</button>
+        <button class="btn ghost" style="color:var(--ink)" type="submit" name="tell_everyone" value="yes">Save and email everyone</button>
+      </div>
+    </section>
+    {% endif %}
+    <h2>The basics</h2>
+    <div class="row">
+      {{ field('org_name', 'Organisation', f.org_name, errors, required=true, placeholder='Northpole Logistics Ltd') }}
+      {{ field('title', 'What to call it', f.title, errors, required=true, placeholder='The Big Office Gift Swap 2026') }}
+    </div>
+    <div class="row">
+      {{ field('budget', 'Budget per gift', f.budget, errors, type='number', hint='Most UK workplaces go for £10 to £15.') }}
+      {{ field('currency', 'Currency symbol', f.currency, errors) }}
+    </div>
+    <h2 style="margin-top:12px">Dates</h2>
+    <div class="row">
+      {{ field('draw_at', 'Names drawn on', f.draw_at, errors, type='datetime-local', required=true, hint='Sign-ups close and names come out of the hat. UK time.') }}
+      {{ field('exchange_at', 'Gift swap on', f.exchange_at, errors, type='datetime-local', required=true, hint='The party, the big reveal, the moment of truth.') }}
+    </div>
+    <h2 style="margin-top:12px">Where the gifts go</h2>
+    <div class="row">
+      {{ field('location_name', 'Place', f.location_name, errors, placeholder='The office, or the Crown & Anchor') }}
+      {{ field('location_address', 'Address (optional)', f.location_address, errors) }}
+    </div>
+    {{ field('collection_info', 'Gift drop-off instructions', f.collection_info, errors, textarea=true,
+             placeholder='Leave wrapped gifts under the tree in reception by 12 noon. Name of the recipient on the front!') }}
+    <h2 style="margin-top:12px">Rules and privacy</h2>
+    {{ field('guidelines', 'House rules (one per line)', f.guidelines, errors, textarea=true, hint='Shown on invites, sign-up and everyone\'s page.') }}
+    {{ field('allowed_domains', 'Only allow these email domains (optional)', f.allowed_domains, errors,
+             placeholder='example.com', hint='Comma-separated. Leave blank to let anyone with the link join.') }}
+    {{ field('wipe_after_days', 'Wipe personal details after the swap (days)', f.wipe_after_days, errors, type='number',
+             hint='Likes, sizes, wishlists, addresses, messages and who bought for whom are deleted this many days after the gift swap (at least 7). 0 keeps everything.') }}
+    <label class="check field"><input type="checkbox" name="reveal_santas" value="1" {{ 'checked' if f.reveal_santas and f.reveal_santas != '0' }}>
+      <span>Reveal who everyone's Santa was after the gift swap<br><span class="small" style="font-weight:400;color:var(--ink-soft)">Each person only sees their own Santa. Organisers still never see pairings.</span></span></label>
+    {% if errors.reveal_santas %}<div class="error">{{ errors.reveal_santas }}</div>{% endif %}
+    {% if not event %}
+    <label class="check field"><input type="checkbox" name="taking_part" value="1" {{ 'checked' if f.taking_part }}>
+      <span>I'm taking part in the gift swap too<br><span class="small" style="font-weight:400;color:var(--ink-soft)">You'll get your own tag to fill in. You can change this later.</span></span></label>
+    {% endif %}
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+      {% if not ask %}<button class="btn" type="submit">{{ 'Save changes' if event else 'Create the exchange' }}</button>{% endif %}
+      <a class="btn ghost" style="color:var(--ink)" href="{{ url_for('admin.event', slug=event.slug) if event else url_for('admin.dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% macro button(url, label, colour='#d81f35', ink='#ffffff') %}
+{# Padding on the cell as well as the link: classic Outlook ignores it on links. #}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td bgcolor="{{ colour }}" style="border-radius:999px;background:{{ colour }};border:2px solid {{ '#0a2a1f' if colour == '#eef8f4' else colour }};padding:14px 28px">
+<a href="{{ url }}" style="display:block;font:700 17px/1.2 Arial,sans-serif;color:{{ ink }};text-decoration:none">{{ label }}</a></td></tr></table>
+{% endmacro %}
+{% macro h(text) %}<h1 style="margin:0 0 14px;font:800 30px/1.05 Arial,sans-serif;letter-spacing:-0.5px;color:#0a2a1f">{{ text }}</h1>{% endmacro %}
+{% macro facts(event) %}
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#eef8f4;border-radius:12px;margin:18px 0;font-size:15px">
+<tr><td style="padding:14px 16px 4px;font-weight:700;width:110px">Budget</td><td style="padding:14px 16px 4px">{{ event.currency }}{{ event.budget }} max</td></tr>
+<tr><td style="padding:4px 16px;font-weight:700">Names drawn</td><td style="padding:4px 16px">{{ event.draw_at | nice }}</td></tr>
+<tr><td style="padding:4px 16px 14px;font-weight:700">Gift swap</td><td style="padding:4px 16px 14px">{{ event.exchange_at | nice }}{% if event.location_name %}, {{ event.location_name }}{% endif %}</td></tr>
+</table>
+{% endmacro %}

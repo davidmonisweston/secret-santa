@@ -1,0 +1,6 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h, facts %}
+{% block preheader %}Open the link, then press the button on the page to lock in your spot.{% endblock %}
+{% block body %}{{ h('Nearly there ✨' if not reminder else 'Psst. You\'re not quite in yet 👀') }}
+<p>Hi {{ participant.name | first_name }}! {{ 'Thanks for signing up to' if not reminder else 'You signed up to' }} <strong>{{ event.title }}</strong>{{ '.' if not reminder else ', but have not confirmed yet. Without that, you won\'t be in the draw.' }} Click below, then press <strong>Yes, that\'s me. I\'m in!</strong> on the page that opens. That second button is what puts you in.</p>
+{{ button(url, 'Open my sign-up 🔒') }}
+{{ facts(event) }}{% endblock %}

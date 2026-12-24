@@ -1,0 +1,114 @@
+{% macro flashes() %}
+  {% for msg in get_flashed_messages() %}
+    {% set key = msg if msg is string else msg[0] %}
+    {% set bad = key == 'error' %}
+    <div class="toast{{ ' bad' if bad }}" role="status">
+      {% if key == 'confirmed' %}🎉 You're in! The elves have written your name in the big book.
+      {% elif key == 'saved' %}✅ Saved. Your future Santa thanks you.
+      {% elif key == 'bought' %}😇 Gift bought! You are officially on the nice list.
+      {% elif key == 'asked' and msg is string %}🤫 Question sent. They have no idea it's you.
+      {% elif key == 'asked' %}📨 Swap request sent to {{ msg[1] }}. We'll do the rest if they say yes.
+      {% elif key == 'replied' %}💬 Reply sent to your Santa.
+      {% elif key == 'thanked' %}💌 Thank-you sent. Warm fuzzies delivered.
+      {% elif key == 'received' %}🎁 Lovely. Your Santa will be thrilled.
+      {% elif key == 'created' %}🎄 Exchange created! Next: invite some people.
+      {% elif key == 'invited' %}📬 Added {{ msg[1] }}{% if msg[2] %}, skipped {{ msg[2] }} already on the list{% endif %}{% if msg[3] %}, ignored {{ msg[3] }} from other domains{% endif %}{% if msg[4] %}, reminded {{ msg[4] }} who signed up but hadn't clicked their confirmation email{% endif %}.
+      {% elif key == 'sent' %}📬 Invites are on their way.
+      {% elif key == 'nudged' %}👉 Nudged {{ msg[1] }}.
+      {% elif key == 'removed' %}👋 {{ msg[1] }} is out. Anyone affected has been told.
+      {% elif key == 'drawn' %}🥁 Names drawn! {{ msg[1] }} people have just found out who they're buying for.
+      {% elif key == 'admin_added' %}🧝 {{ msg[1] }} is now helping out.
+      {% elif key == 'purged' %}🧹 Personal details wiped.
+      {% elif key == 'reported' %}🚩 Reported. The organisers have been told (they don't know who sent it).
+      {% elif key == 'resent' %}📨 Sent {{ msg[1] }} their link again.
+      {% elif key == 'removed_many' %}👋 Removed {{ msg[1] }}. Anyone affected has been told.
+      {% elif key == 'taking_part' %}🎁 You're in! <a href="{{ url_for('public.me', token=msg[1]) }}">Fill in your tag</a> so your Santa knows what to get you.
+      {% elif key == 'not_taking_part' %}🧝 Got it: you're just organising this one.
+      {% elif key == 'owner_transferred' %}🔑 Ownership handed over. You're now an editor.
+      {% elif key == 'error' %}⚠️ {{ msg[1] }}
+      {% endif %}
+    </div>
+  {% endfor %}
+{% endmacro %}
+
+{% macro countdown(target, label, light=false) %}
+  <div class="countdown{{ ' light' if light }}" data-countdown="{{ target }}" role="timer" aria-label="{{ label }}">
+    {% set secs = (days_until(target) * 86400) | int %}
+    {% set secs = secs if secs > 0 else 0 %}
+    <span class="unit" data-u="d"><span class="n">{{ secs // 86400 }}</span><span class="l">days</span></span>
+    <span class="unit" data-u="h"><span class="n">{{ '%02d' % (secs // 3600 % 24) }}</span><span class="l">hours</span></span>
+    <span class="unit" data-u="m"><span class="n">{{ '%02d' % (secs // 60 % 60) }}</span><span class="l">mins</span></span>
+    <span class="unit" data-u="s"><span class="n">{{ '%02d' % (secs % 60) }}</span><span class="l">secs</span></span>
+  </div>
+{% endmacro %}
+
+{% macro guidelines(event) %}
+  <ul class="guidelines">
+    {% for line in event.guidelines.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}
+  </ul>
+{% endmacro %}
+
+{% macro field(name, label, value='', errors={}, type='text', hint='', required=false, placeholder='', textarea=false, autocomplete='', no_fill_helpers=false) %}
+  <div class="field{{ ' has-error' if errors.get(name) }}">
+    <label for="f-{{ name }}">{{ label }}</label>
+    {% if hint %}<span class="hint" id="h-{{ name }}">{{ hint }}</span>{% endif %}
+    {% if textarea %}
+      <textarea id="f-{{ name }}" name="{{ name }}" {{ 'required' if required }} placeholder="{{ placeholder }}"
+        {% if hint %}aria-describedby="h-{{ name }}"{% endif %}>{{ value or '' }}</textarea>
+    {% else %}
+      <input id="f-{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ value or '' }}" {{ 'required' if required }}
+        placeholder="{{ placeholder }}" {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+        {% if no_fill_helpers %}data-lpignore="true" data-1p-ignore data-bwignore{% endif %}
+        {% if hint %}aria-describedby="h-{{ name }}"{% endif %}>
+    {% endif %}
+    {% if errors.get(name) %}<div class="error">{{ errors[name] }}</div>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro details_form(event, d, errors, action, email_field=false, email='', submit='Count me in 🎁', honeypot=false) %}
+  <form method="post" action="{{ action }}" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if honeypot %}<div class="hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>{% endif %}
+    <div class="{{ 'row' if email_field }}">
+      {{ field('name', 'Your name', d.get('name'), errors, required=true, autocomplete='name', hint='As it should appear on the gift tag.') }}
+      {% if email_field %}
+        {{ field('email', 'Your work email', email, errors, type='email', required=true, autocomplete='work email', no_fill_helpers=true,
+                 hint="We'll send a link here to lock in your spot.") }}
+      {% endif %}
+    </div>
+    {{ field('likes', 'Things you love', d.get('likes'), errors, textarea=true,
+             placeholder='Hot sauce, houseplants, anything with a dinosaur on it…',
+             hint='Give your Santa something to go on. They will be grateful.') }}
+    {{ field('dislikes', 'Hard nos and allergies', d.get('dislikes'), errors, textarea=true,
+             placeholder='Nuts (allergic!), scented candles, anything novelty-sized…') }}
+    <div class="row">
+      {{ field('wishlist_url', 'Wishlist link (optional)', d.get('wishlist_url'), errors, type='url', placeholder='https://…') }}
+      {{ field('sizes', 'Sizes (optional)', d.get('sizes'), errors, placeholder='Medium jumper, size 6 feet') }}
+    </div>
+    <div class="field">
+      <span class="label" id="delivery-label">Where should your gift go?</span>
+      <div class="choice" role="radiogroup" aria-labelledby="delivery-label" data-delivery="home-address">
+        <label><input type="radio" name="delivery" value="venue" {{ 'checked' if d.get('delivery', 'venue') != 'home' }}>
+          <strong>{{ event.location_name or 'The office' }}</strong>
+          <span class="small">Your Santa brings it {{ 'to the celebration' if event.location_name else 'in' }} on {{ event.exchange_at | day }}.</span></label>
+        <label><input type="radio" name="delivery" value="home" {{ 'checked' if d.get('delivery') == 'home' }}>
+          <strong>Post it to my home</strong>
+          <span class="small">Handy if you're remote. Only your Santa ever sees your address.</span></label>
+      </div>
+    </div>
+    <div id="home-address" class="reveal-when{{ ' on' if d.get('delivery') == 'home' }}">
+      {{ field('address', 'Your home address', d.get('address'), errors, textarea=true, autocomplete='street-address',
+               hint="Shown only to the one person buying for you. Organisers can't see it.") }}
+    </div>
+    <button class="btn block" type="submit">{{ submit }}</button>
+    <p class="small" style="margin-top:14px;color:var(--ink-soft)">{{ event.org_name }} uses these details only to run this gift exchange.
+      Your Santa sees your tag, and your address only if you choose home delivery. Organisers see who's taking part, never who's buying for whom.
+      {% if event.reveal_santas %}After the swap, everyone finds out who their Santa was.{% endif %}
+      {% if event.wipe_after_days %}Everything but your name is deleted {{ event.wipe_after_days }} days after the swap.{% else %}Ask an organiser any time to delete your details.{% endif %}
+      Emails are sent through Resend.</p>
+  </form>
+{% endmacro %}
+
+{% macro hat(cls='hat') %}
+<svg class="{{ cls }}" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 50 C14 22 30 6 50 10 C42 18 40 30 46 44 Z" fill="#ff3b4e"/><rect x="4" y="44" width="48" height="12" rx="6" fill="#fff"/><circle cx="52" cy="12" r="7" fill="#fff"/></svg>
+{% endmacro %}

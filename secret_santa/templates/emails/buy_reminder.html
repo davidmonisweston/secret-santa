@@ -1,0 +1,10 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block preheader %}Already bought it? One click and the reminders stop.{% endblock %}
+{% block body %}
+{% if days <= 1 %}{{ h('It\'s basically tomorrow 😱') }}<p>The gift swap is <strong>{{ event.exchange_at | nice }}</strong> and you haven't told us you've bought anything. There's still time. Probably. Go, go, go!</p>
+{% elif days <= 3 %}{{ h(days ~ ' days to go ⏰') }}<p>The elves are starting to sweat. If you're posting it, now is the moment.</p>
+{% elif days <= 7 %}{{ h('One week left 🎄') }}<p>Plenty of time to find something brilliant, as long as you start now-ish.</p>
+{% else %}{{ h(days ~ ' days until the gift swap 🛍️') }}<p>Just a friendly nudge from the North Pole. Your person is waiting to be delighted.</p>{% endif %}
+{{ button(bought_url, 'I\'ve already bought it ✅', '#0b3d2e') }}
+<p><a href="{{ url }}" style="color:#0a2a1f">See who you're buying for and what they like</a></p>
+<p style="color:#3d5a4f;font-size:14px">Budget: {{ event.currency }}{{ event.budget }}. We'll stop reminding you the moment you tell us it's bought.</p>{% endblock %}

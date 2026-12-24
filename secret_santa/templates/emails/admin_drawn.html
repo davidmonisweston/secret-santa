@@ -1,0 +1,4 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block body %}{{ h('Names are out of the hat 🎉') }}
+<p>{{ count }} people have just been told who they're buying for. From here we'll nag anyone who hasn't bought, at three weeks, two weeks, one week, three days and one day before the gift swap.</p>
+{{ button(url, 'See who\'s bought') }}{% endblock %}

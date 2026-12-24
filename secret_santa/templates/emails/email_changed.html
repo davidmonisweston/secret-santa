@@ -1,0 +1,5 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import h %}
+{% block body %}{{ h('Your email was changed ✉️') }}
+<p>An organiser of <strong>{{ event.title }}</strong> changed your email to <strong>{{ new_email }}</strong>, and we've sent your personal link there. The link you had before no longer works.</p>
+<p>Expected this? Nothing to do. If not, tell an organiser straight away{% if organisers %}: {{ organisers | join(', ') }}{% endif %}.</p>
+{% endblock %}

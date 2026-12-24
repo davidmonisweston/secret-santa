@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Lock in your spot ✨{% endblock %}
+{% block main %}
+<div class="center-page">
+  <div class="tag notched">
+    <span class="emoji-big">🔒</span>
+    <h2>Is this you, {{ p.name | first_name }}?</h2>
+    <p class="lead" style="margin-top:18px">Someone signed up to {{ event.title }} with <strong>{{ p.email }}</strong>. If that was you, check your tag and lock in your spot.</p>
+    <dl class="facts" style="text-align:left;margin:18px 0">
+      <dt>Name</dt><dd>{{ p.name or '–' }}</dd>
+      <dt>Loves</dt><dd>{{ p.likes or '–' }}</dd>
+      <dt>Hard nos</dt><dd>{{ p.dislikes or '–' }}</dd>
+      <dt>Delivery</dt><dd>{{ ('Posted to ' ~ p.address) if p.delivery == 'home' else (event.location_name or 'The office') }}</dd>
+    </dl>
+    <p class="small" style="color:var(--ink-soft)">Not right? Lock in anyway, then change it on your page.</p>
+    <form method="post" action="{{ url_for('public.confirm_signup', token=ptoken(p)) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn block" type="submit">Yes, that's me. I'm in! 🎉</button>
+    </form>
+    <p class="small" style="margin-top:16px;color:var(--ink-soft)">Not you? Just close this page and nothing happens.</p>
+  </div>
+</div>
+{% endblock %}

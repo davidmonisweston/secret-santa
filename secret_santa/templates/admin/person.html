@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name or p.email }} · Organiser{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block nav %}{% include "admin/_nav.html" %}{% endblock %}
+{% block main %}
+<div class="narrow">
+  <div class="admin-head"><h1>{{ p.name or p.email }}</h1></div>
+  <form class="card" method="post" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <h2>Fix their name or email</h2>
+    <p>For typos and changed addresses. If you change the email, we send their link to the new address.
+      Their likes, sizes and address are theirs to change, from their own page.</p>
+    <div class="row">
+      <div class="field{{ ' has-error' if errors.name }}"><label for="f-name">Name</label><input id="f-name" type="text" name="name" value="{{ p.name }}">
+        {% if errors.name %}<div class="error">{{ errors.name }}</div>{% endif %}</div>
+      <div class="field{{ ' has-error' if errors.email }}"><label for="f-email">Email</label>
+        <input id="f-email" type="email" name="email" value="{{ p.email }}" required>
+        {% if errors.email %}<div class="error">{{ errors.email }}</div>{% endif %}</div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn" type="submit">Save changes</button>
+      <a class="btn ghost" style="color:var(--ink)" href="{{ url_for('admin.event', slug=event.slug) }}#people">Back</a>
+    </div>
+  </form>
+  <section class="card">
+    <h2>Emails we've sent them</h2>
+    {% set labels = {'invite': 'Invitation', 'invite_reminder': 'Invitation reminder', 'confirm': 'Confirm your spot',
+                     'confirm_reminder': 'Confirm your spot (reminder)', 'your_link': 'Their link', 'assignment': 'Who they\'re buying for',
+                     'buy_nudge': 'Buying nudge (from an organiser)', 'swap_request': 'Swap request', 'message': 'Anonymous message',
+                     'after_party': 'After-party thank-you nudge', 'tag_updated': 'Their giftee updated their tag'} %}
+    {% set shown = history | rejectattr('kind', 'in', ['remind_weekly', 'remind_3d', 'remind_1d']) | list %}
+    {% if shown %}
+      <ul class="list-plain">
+        {% for h in shown %}
+          <li><span>{{ labels.get(h.kind) or ('Buying reminder' if h.kind.startswith('buy_') else h.kind) }}</span><span class="small">{{ h.sent_at | nice }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}<p>Nothing yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

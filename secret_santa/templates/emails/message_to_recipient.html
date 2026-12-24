@@ -1,0 +1,7 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block preheader %}Your Secret Santa has a question for you.{% endblock %}
+{% block body %}{{ h('Your Secret Santa has a question 🤫') }}
+<p>Someone is shopping for you, and they want to get it right:</p>
+<p style="background:#ffc83d;border-radius:16px;padding:16px 18px;font-size:18px;font-weight:700;word-break:break-word">"{{ body }}"</p>
+{{ button(url, 'Reply anonymously') }}
+<p style="color:#3d5a4f;font-size:14px">They don't see your email address, just your reply. And no, we won't tell you who it is.</p>{% endblock %}

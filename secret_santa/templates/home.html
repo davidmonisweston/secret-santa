@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Secret Santa · No spreadsheets, no peeking{% endblock %}
+{% block nav %}<a href="{{ url_for('admin.login') }}">Organiser sign-in</a>{% endblock %}
+{% block main %}
+<section class="hero">
+  <div>
+    <h1>Secret Santa, sorted. 🎄</h1>
+    <p class="lead">One link to join. One name drawn from the hat. Gentle (relentless) reminders until you've bought the gift. No passwords, no spreadsheets, no peeking.</p>
+    <a class="btn gold" href="{{ url_for('admin.login') }}">Run one for your team</a>
+  </div>
+  <div class="hero-art">
+    {% include "_presents.svg" %}
+    <div class="sticker" style="left:-4%;top:6%">Even the organiser can't peek 👀</div>
+  </div>
+</section>
+
+<section class="steps" aria-labelledby="how">
+  <div>
+    <h2 id="how">How it works</h2>
+    <p class="lead" style="margin-top:20px">Four steps, zero group chats asking "wait, who did I get again?"</p>
+  </div>
+  <ol>
+    <li><strong>The organiser picks the date</strong><p>A budget, a draw date and where the gifts go. Takes about as long as eating a mince pie.</p></li>
+    <li><strong>Everyone says yes (or no)</strong><p>Share one link, or paste in a list of emails. We politely nag the stragglers until the draw.</p></li>
+    <li><strong>The hat gets shaken</strong><p>On draw day, everyone gets one name, plus what they love, their hard nos and where to deliver.</p></li>
+    <li><strong>Shop, tick, swap</strong><p>One click says "bought it". Ask your giftee anonymous questions. Latecomers get squeezed in without re-drawing everyone.</p></li>
+  </ol>
+</section>
+
+<section class="promises" aria-labelledby="rules">
+  <h2 id="rules">Rules the elves live by</h2>
+  <div><h3>Nobody peeks 🔒</h3><p>Not even the organisers. They see who's in and who's bought, never who's buying for whom.</p></div>
+  <div><h3>No passwords 🔑</h3><p>Every email carries your own private link. Click it and you're in.</p></div>
+  <div><h3>No means no 🙅</h3><p>Opting out takes one click, and then we stop emailing you. Honestly.</p></div>
+  <div><h3>Addresses stay secret 🏠</h3><p>If you want your gift posted home, only the one person buying for you sees where.</p></div>
+</section>
+{% endblock %}

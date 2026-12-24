@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% from "_macros.html" import countdown %}
+{% block title %}{{ event.title }} · Organiser{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block nav %}{% include "admin/_nav.html" %}{% endblock %}
+{% block main %}
+{% set can_edit = role in ('owner', 'editor') %}
+{% set ph = phase(event) %}
+<div class="admin-head">
+  <div>
+    <p class="meta" style="margin:0 0 8px">{{ event.org_name }}</p>
+    <h1>{{ event.title }}</h1>
+    <p class="meta">{{ money(event) }} budget. Names drawn {{ (event.drawn_at or event.draw_at) | nice }}. Gift swap {{ event.exchange_at | nice }}{% if event.location_name %} at {{ event.location_name }}{% endif %}.</p>
+  </div>
+  <div>
+    {% if ph == 'signup' %}{{ countdown(event.draw_at, 'Time until names are drawn') }}<p class="small" style="margin:8px 0 0">until the draw</p>
+    {% elif ph == 'shopping' %}{{ countdown(event.exchange_at, 'Time until the gift swap') }}<p class="small" style="margin:8px 0 0">until the gift swap</p>
+    {% else %}<span class="pill in">🎉 All wrapped up</span>{% endif %}
+  </div>
+</div>
+
+<div class="stats">
+  {% if event.status == 'drawn' %}
+    <div class="stat"><span class="n">{{ stats.in_draw }}</span><span class="l">in the draw</span></div>
+    <div class="stat"><span class="n">{{ stats.bought }}</span><span class="l">bought their gift 😇</span></div>
+    <div class="stat hot"><span class="n">{{ stats.in_draw - stats.bought }}</span><span class="l">still shopping 🛍️</span></div>
+    <div class="stat"><span class="n">{{ latecomers | length }}</span><span class="l">latecomers waiting</span></div>
+  {% else %}
+    <div class="stat"><span class="n">{{ stats.confirmed }}</span><span class="l">in 🎉</span></div>
+    <div class="stat"><span class="n">{{ stats.invited }}</span><span class="l">invited, no answer yet</span></div>
+    <div class="stat"><span class="n">{{ stats.pending }}</span><span class="l">signed up, not clicked the email</span></div>
+    <div class="stat hot"><span class="n">{{ stats.declined }}</span><span class="l">bah humbug 🙅</span></div>
+  {% endif %}
+</div>
+
+    
+
+<nav class="tabs" role="tablist" aria-label="Organiser sections">
+  <a role="tab" href="#tab-people">People <span class="count">{{ people | length }}</span>{% if latecomers %} <span class="count hot">{{ latecomers | length }} late</span>{% endif %}</a>
+  {% if ph != 'wrapped' %}<a role="tab" href="#tab-invite">Invite &amp; share</a>{% endif %}
+  <a role="tab" href="#tab-draw">{{ 'Draw & rules' if ph == 'signup' else 'Rules' }}</a>
+  <a role="tab" href="#tab-organisers">Organisers <span class="count">{{ admins | length }}</span></a>
+  <a role="tab" href="#tab-settings">Settings</a>
+</nav>
+
+<div class="tab-panel" id="tab-people" role="tabpanel">
+{% if latecomers %}
+    <section class="card latecomers" id="latecomers">
+      <h2>Latecomers to squeeze in 🛷</h2>
+      <p style="color:var(--ink)">Pick someone who hasn't bought yet and ask if they'll swap. If they say yes, they buy for the latecomer and the latecomer takes their old person. You never see who that is.</p>
+      {% for l in latecomers %}
+        <div style="background:var(--snow);border-radius:12px;padding:16px;margin-top:12px">
+          <strong>{{ l.name }}</strong> <span class="small" style="color:var(--ink-soft)">{{ l.email }}</span>
+          {% if l.candidates %}
+            <p class="small" style="margin:10px 0 8px">Ask one of these people (they haven't bought yet):</p>
+            <div class="actions" style="justify-content:flex-start">
+              {% for c in l.candidates %}
+                {% if can_edit %}
+                <form method="post" action="{{ url_for('admin.ask_swap', slug=event.slug, lid=l.id, gid=c.id) }}">
+                  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                  <button class="mini" type="submit" {{ 'disabled' if c.asked }}>{{ c.name }}{{ ' · asked ⏳' if c.asked }}</button>
+                </form>
+                {% else %}<span class="mini">{{ c.name }}</span>{% endif %}
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="small" style="margin-top:8px">Everyone has already bought, so there's nobody to swap with. For now, an organiser will need to buy them something, and tell them so. 🎁</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <section class="card" id="people">
+      <div class="card-head"><h2>Everyone</h2><a class="mini" href="{{ url_for('admin.export', slug=event.slug) }}">Download list (CSV)</a></div>
+      <div class="filters" data-filter-for="people-table" role="toolbar" aria-label="Filter people">
+        <button type="button" data-f="all" aria-pressed="true">All ({{ people | length }})</button>
+        {% if event.status == 'drawn' %}
+          <button type="button" data-f="shopping" aria-pressed="false">Still shopping</button>
+          <button type="button" data-f="bought" aria-pressed="false">Bought</button>
+        {% else %}
+          <button type="button" data-f="confirmed" aria-pressed="false">In</button>
+          <button type="button" data-f="invited" aria-pressed="false">No answer</button>
+          <button type="button" data-f="pending" aria-pressed="false">Not clicked</button>
+        {% endif %}
+        <button type="button" data-f="declined" aria-pressed="false">Out</button>
+      </div>
+      {% if people %}
+      <div class="table-scroll">
+        <table class="people" id="people-table">
+          <thead><tr>{% if can_edit %}<th><span class="sr-only">Select</span></th>{% endif %}<th>Person</th><th>Status</th><th>{{ 'Gift' if event.status == 'drawn' else 'Invite' }}</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+          {% for p in people %}
+            {% set drawn_in = p.id in in_loop %}
+            {% set tags = [p.status] + (['bought'] if drawn_in and p.bought_at else []) + (['shopping'] if drawn_in and not p.bought_at else []) %}
+            <tr data-tags="{{ tags | join(' ') }}">
+              {% if can_edit %}<td><input type="checkbox" name="pid" value="{{ p.id }}" form="bulk-remove" aria-label="Select {{ p.name or p.email }}"></td>{% endif %}
+              <td class="who">{% if p.name %}<strong>{{ p.name }}</strong><span>{{ p.email }}</span>{% else %}<strong style="font-weight:600;overflow-wrap:anywhere">{{ p.email }}</strong>{% endif %}</td>
+              <td>
+                {% if p.status == 'confirmed' %}<span class="pill in">In{{ ' (late)' if p.joined_after_draw }}</span>
+                {% elif p.status == 'invited' %}<span class="pill wait">No answer</span>
+                {% elif p.status == 'pending' %}<span class="pill wait">Not clicked</span>
+                {% else %}<span class="pill out">Out</span>{% endif %}
+              </td>
+              <td class="small">
+                {% if event.status == 'drawn' %}
+                  {% if drawn_in and p.bought_at %}<span class="pill bought">Bought {{ p.bought_at | day }}</span>
+                  {% elif drawn_in %}Still shopping
+                  {% elif p.status == 'confirmed' %}Waiting for a swap{% else %}–{% endif %}
+                {% else %}
+                  {% set s = sends.get(p.id) %}
+                  {% if p.source == 'link' %}Joined by link
+                  {% elif s %}Sent {{ s.last | day }}{% if s.n > 1 %}<br><span style="color:var(--ink-soft)">{{ s.n }} emails</span>{% endif %}
+                  {% else %}<span style="color:var(--red-deep)">Not sent yet</span>{% endif %}
+                {% endif %}
+              </td>
+              <td>
+                {% if can_edit %}
+                <div class="actions">
+                  {% if p.status != 'declined' and ph != 'wrapped' %}
+                  <form method="post" action="{{ url_for('admin.resend', slug=event.slug, pid=p.id) }}">
+                    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                    <button class="mini" type="submit" title="Send them the right email for where they are, with their link">Resend link</button>
+                  </form>
+                  {% endif %}
+                  {% if (p.status in ('invited', 'pending') and ph == 'signup') or (drawn_in and not p.bought_at and ph == 'shopping') %}
+                  <form method="post" action="{{ url_for('admin.nudge', slug=event.slug, pid=p.id) }}">
+                    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                    <button class="mini" type="submit">{{ 'Send invite' if p.status == 'invited' and not p.invited_at else 'Nudge 👉' }}</button>
+                  </form>
+                  {% endif %}
+                  <a class="mini" href="{{ url_for('admin.person', slug=event.slug, pid=p.id) }}">Edit</a>
+                  {% if p.status != 'declined' %}<a class="mini danger" href="{{ url_for('admin.remove', slug=event.slug, pid=p.id) }}">Remove</a>{% endif %}
+                </div>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if can_edit %}
+      <form id="bulk-remove" method="post" action="{{ url_for('admin.remove_selected', slug=event.slug) }}" style="margin-top:14px"
+            data-confirm="Remove everyone you've ticked?{{ ' Each one hands their person to their Santa.' if event.status == 'drawn' }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="mini danger" type="submit">Remove ticked people</button>
+      </form>
+      {% endif %}
+      {% else %}
+        <p>Nobody yet. Share the sign-up link or paste in some emails to get things going. 🎄</p>
+      {% endif %}
+    </section>
+</div>
+
+{% if ph != 'wrapped' %}
+<div class="tab-panel" id="tab-invite" role="tabpanel">
+  <div class="grid-2">
+    <section class="card">
+      <h2>Sign-up link 🔗</h2>
+      <p>Anyone with this link can join{% if event.allowed_domains %} using a {{ event.allowed_domains }} email{% endif %}. Pop it on Slack, Teams or the kitchen fridge.</p>
+      <div class="copy">
+        <label class="sr-only" for="signup-url">Sign-up link</label>
+        <input id="signup-url" value="{{ signup_url }}" readonly>
+        <button class="btn small" type="button" data-copy="signup-url">Copy</button>
+      </div>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Ready-made message for Slack or Teams</summary>
+        <div class="field" style="margin:12px 0 8px"><label class="sr-only" for="invite-text">Invite message</label>
+          <textarea id="invite-text" readonly style="min-height:150px">{{ invite_text }}</textarea></div>
+        <button class="btn small" type="button" data-copy="invite-text">Copy message</button>
+      </details>
+    </section>
+    {% if can_edit and ph == 'signup' %}
+    <section class="card">
+      <h2>Invite by email 📬</h2>
+      <p>Paste in emails, any format. We'll remind them weekly, then three days and one day before the draw, until they say they're in or out.</p>
+      <form method="post" action="{{ url_for('admin.invite', slug=event.slug) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <div class="field"><label for="f-emails" class="sr-only">Emails</label>
+          <textarea id="f-emails" name="emails" placeholder="alex@example.org, sam@example.org&#10;Jo Bloggs &lt;jo@example.org&gt;" required></textarea></div>
+        <label class="check field"><input type="checkbox" name="send_now" value="1" checked> Send the invites straight away</label>
+        <button class="btn block" type="submit">Add to the list</button>
+      </form>
+      {% if unsent %}
+        <form method="post" action="{{ url_for('admin.send_invites', slug=event.slug) }}" style="margin-top:12px">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="btn ghost block" style="color:var(--ink)" type="submit">Send {{ unsent | length }} unsent invite{{ 's' if unsent | length != 1 }}</button>
+        </form>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="tab-panel" id="tab-draw" role="tabpanel">
+  <div class="grid-2">
+    {% if can_edit and ph == 'signup' %}
+    <section class="card">
+      <h2>The draw 🥁</h2>
+      <p>Names come out of the hat automatically on <strong>{{ event.draw_at | nice }}</strong>, with whoever is in by then. Anyone who hasn't answered is left out and stops getting emails.</p>
+      {% if event.draw_failed_at %}<p class="toast bad">The automatic draw couldn't run. Usually that's fewer than three people, or never-match rules that are too tight. Fix it, then draw by hand.</p>{% endif %}
+      <form method="post" action="{{ url_for('admin.draw', slug=event.slug) }}" data-confirm="Draw names now for the {{ stats.confirmed }} people who are in? Anyone who hasn't answered or clicked their email will miss out. This can't be undone, and everyone gets their email straight away.">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn block" type="submit" {{ 'disabled' if stats.confirmed < 3 }}>Draw names now ({{ stats.confirmed }} in)</button>
+      </form>
+    </section>
+    {% endif %}
+    <section class="card" id="rules">
+      <h2>Never-match rules 🚫</h2>
+      <p>Couples, housemates, the two who sit next to each other and already know everything. These pairs won't draw each other (either way round).</p>
+      {% if exclusions %}
+        <ul class="list-plain" style="margin-bottom:16px">
+          {% for x in exclusions %}
+            <li><span>{{ x.a_name or x.a_email }} ✕ {{ x.b_name or x.b_email }}</span>
+              {% if can_edit and ph == 'signup' %}
+              <form method="post" action="{{ url_for('admin.exclusions', slug=event.slug) }}">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                <button class="mini danger" name="remove" value="{{ x.id }}" type="submit">Remove</button>
+              </form>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if can_edit and ph == 'signup' %}
+        {% set pool = people | rejectattr('status', 'equalto', 'declined') | list %}
+        {% if pool | length >= 2 %}
+        <form method="post" action="{{ url_for('admin.exclusions', slug=event.slug) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <div class="row">
+            <div class="field"><label for="ex-a">This person</label><select id="ex-a" name="a">{% for p in pool %}<option value="{{ p.id }}">{{ p.name or p.email }}</option>{% endfor %}</select></div>
+            <div class="field"><label for="ex-b">never gets</label><select id="ex-b" name="b">{% for p in pool %}<option value="{{ p.id }}" {{ 'selected' if loop.index == 2 }}>{{ p.name or p.email }}</option>{% endfor %}</select></div>
+          </div>
+          <button class="btn small" type="submit">Add rule</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<div class="tab-panel" id="tab-organisers" role="tabpanel">
+  <div class="grid-2">
+    <section class="card" id="organisers">
+      <h2>Organisers 🧝</h2>
+      <p>Organisers see who's invited, who's in and who's bought. Nobody sees who's buying for whom, including you. Editors can change things; viewers can only look.</p>
+      <ul class="list-plain" style="margin-bottom:16px">
+        {% for a in admins %}
+          <li><span>{{ a.email }} <span class="pill">{{ a.role }}</span></span>
+            {% if role == 'owner' and a.role != 'owner' %}
+            <form method="post" action="{{ url_for('admin.admins', slug=event.slug) }}" class="actions">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <button class="mini" name="make_owner" value="{{ a.id }}" type="submit"
+                      data-confirm-click="Hand ownership to {{ a.email }}? You'll become an editor.">Make owner</button>
+              <button class="mini danger" name="remove" value="{{ a.id }}" type="submit">Remove</button>
+            </form>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% if role == 'owner' %}
+      <form method="post" action="{{ url_for('admin.admins', slug=event.slug) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <div class="row">
+          <div class="field"><label for="ad-email">Email</label><input id="ad-email" type="email" name="email" required></div>
+          <div class="field"><label for="ad-role">Can</label><select id="ad-role" name="role"><option value="editor">Edit</option><option value="viewer">Only view</option></select></div>
+        </div>
+        <label class="check field"><input type="checkbox" name="taking_part" value="1" checked> They're taking part in the gift swap too</label>
+        <button class="btn small" type="submit">Add organiser</button>
+      </form>
+      {% endif %}
+    </section>
+    <section class="card">
+      <h2>You and the gift swap 🎁</h2>
+      <p>Organisers are in the draw by default. Prefer to just run it? Count yourself out.</p>
+      <div class="taking-part">
+        {% if me and me.status in ('invited', 'pending', 'confirmed') %}
+          <p style="margin:0"><strong>You're taking part 🎁</strong>{% if me.status != 'confirmed' %} but haven't filled in your tag yet.{% endif %}
+            <a href="{{ url_for('public.me', token=ptoken(me)) }}">{{ 'Open your page' if me.status == 'confirmed' else 'Fill in your tag' }}</a></p>
+          {% if me.id not in in_loop %}
+          <form method="post" action="{{ url_for('admin.taking_part', slug=event.slug) }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="yes" value="0">
+            <button class="linkish small" type="submit">I'm just organising, count me out</button>
+          </form>
+          {% endif %}
+        {% elif ph != 'wrapped' %}
+          <p style="margin:0">You're organising but not taking part.</p>
+          <form method="post" action="{{ url_for('admin.taking_part', slug=event.slug) }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="yes" value="1">
+            <button class="btn small" type="submit">Count me in too 🎁</button>
+          </form>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="tab-panel" id="tab-settings" role="tabpanel">
+  <div class="grid-2">
+    <section class="card">
+      <h2>Details</h2>
+      <dl class="facts settings-facts">
+        <dt>Budget</dt><dd>{{ money(event) }}</dd>
+        <dt>Names drawn</dt><dd>{{ (event.drawn_at or event.draw_at) | nice }}</dd>
+        <dt>Gift swap</dt><dd>{{ event.exchange_at | nice }}</dd>
+        <dt>Where</dt><dd>{{ event.location_name or '–' }}</dd>
+        <dt>Work emails only</dt><dd>{{ event.allowed_domains or 'No, anyone with the link' }}</dd>
+        <dt>Reveal Santas after</dt><dd>{{ 'Yes' if event.reveal_santas else 'No' }}</dd>
+        <dt>Wipe details</dt><dd>{{ ('%d days after the swap' % event.wipe_after_days) if event.wipe_after_days else 'Never, keep everything' }}</dd>
+      </dl>
+      {% if can_edit %}<p style="margin-top:20px"><a class="btn small" href="{{ url_for('admin.edit_event', slug=event.slug) }}">Edit the details</a></p>{% endif %}
+    </section>
+    {% if role == 'owner' %}
+    <section class="card danger-zone" id="danger">
+      <h2>Danger zone ⚠️</h2>
+      <p>Wipe everyone's likes, sizes, wishlists, addresses and messages, who bought for whom, and the email record. Names and who took part are kept. Nightly server backups hold a copy for 14 more days. Type <strong>{{ event.slug }}</strong> to confirm.</p>
+      <form method="post" action="{{ url_for('admin.purge', slug=event.slug) }}" class="copy" style="margin-bottom:16px">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label class="sr-only" for="purge-confirm">Type the short name</label>
+        <input id="purge-confirm" name="confirm" placeholder="{{ event.slug }}" autocomplete="off">
+        <button class="btn small" type="submit">Wipe details</button>
+      </form>
+      <p>Or delete the whole exchange, forever:</p>
+      <form method="post" action="{{ url_for('admin.delete', slug=event.slug) }}" class="copy">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label class="sr-only" for="delete-confirm">Type the short name</label>
+        <input id="delete-confirm" name="confirm" placeholder="{{ event.slug }}" autocomplete="off">
+        <button class="btn small" type="submit">Delete</button>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

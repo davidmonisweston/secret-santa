@@ -1,0 +1,6 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block preheader %}Your sign-in link, valid for 30 minutes.{% endblock %}
+{% block body %}{{ h('Here\'s your key to the workshop 🔑') }}
+<p>Click below to sign in as an organiser. The link works once, for the next 30 minutes.</p>
+{{ button(url, 'Sign me in') }}
+<p style="color:#3d5a4f;font-size:14px">Didn't ask for this? Ignore it and nothing happens.</p>{% endblock %}

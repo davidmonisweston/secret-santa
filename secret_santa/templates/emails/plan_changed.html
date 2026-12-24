@@ -1,0 +1,8 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h, facts %}
+{% block body %}{{ h('Change of plan 📅') }}
+<p>The organisers of <strong>{{ event.title }}</strong> have changed {{ changed | join(' and ') }}. Here's the latest:</p>
+{{ facts(event) }}
+{% if event.collection_info %}<p>{{ event.collection_info }}</p>{% endif %}
+<p>Who you're buying for hasn't changed.</p>
+{{ button(url, 'Open my page') }}
+{% endblock %}

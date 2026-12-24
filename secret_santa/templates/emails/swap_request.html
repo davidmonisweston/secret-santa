@@ -1,0 +1,7 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block preheader %}Would you buy for a latecomer instead?{% endblock %}
+{% block body %}{{ h('Quick favour from the elves? 🧝') }}
+<p>Hi {{ participant.name | first_name }}. <strong>{{ latecomer.name }}</strong> has joined {{ event.title }} after the draw, and we'd love to squeeze them in without reshuffling everyone.</p>
+<p>Would you buy for {{ latecomer.name | first_name }} instead? Your current person goes to {{ latecomer.name | first_name }}, so nobody misses out. Only say yes if you haven't bought anything yet.</p>
+{{ button(url, 'Answer yes or no') }}
+<p style="color:#3d5a4f;font-size:14px">The organiser picked you because you haven't bought yet. They still don't know who you're buying for.</p>{% endblock %}

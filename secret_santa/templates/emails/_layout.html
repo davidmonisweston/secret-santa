@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{{ subject }}</title>
+<meta name="color-scheme" content="light only"></head>
+<body style="margin:0;padding:0;background:#0b3d2e;font-family:Figtree,'Segoe UI',Helvetica,Arial,sans-serif;color:#0a2a1f">
+<div style="display:none;max-height:0;overflow:hidden">{% block preheader %}{% endblock %}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b3d2e"><tr><td align="center" style="padding:28px 14px">
+  <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px">
+    <tr><td style="padding:0 6px 18px;font:800 20px/1 Arial,sans-serif;color:#ffffff">🎅 Secret Santa{% if event %} <span style="font-weight:400;opacity:.75">· {{ event.title }}</span>{% endif %}</td></tr>
+    <tr><td style="height:10px;border-radius:10px 10px 0 0;background:#ff3b4e;background-image:repeating-linear-gradient(-45deg,#ff3b4e 0 12px,#ffffff 12px 24px)"></td></tr>
+    <tr><td style="background:#ffffff;border-radius:0 0 18px 18px;padding:32px 28px 30px;font-size:16px;line-height:1.55">
+      {% block body %}{% endblock %}
+    </td></tr>
+    <tr><td style="padding:18px 8px;color:#cfe9de;font-size:13px;line-height:1.5;text-align:center">
+      {% block footer %}{% if participant %}This link is personal to you, so don't forward it. {% endif %}Sent by the Secret Santa elves on behalf of {{ event.org_name if event else 'your organiser' }}. No ads, no tracking, no passwords. Replies to this address aren't read: use the buttons, or ask your organiser.{% endblock %}
+    </td></tr>
+  </table>
+</td></tr></table>
+</body></html>

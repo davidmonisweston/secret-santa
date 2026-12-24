@@ -1,0 +1,10 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h, facts %}
+{% block preheader %}Our reminder went rogue and counted you out. Sorry! You're back in.{% endblock %}
+{% block body %}{{ h('Sorry, our mistake! You\'re in 🎉') }}
+<p>Earlier today we sent you a reminder about <strong>{{ event.title }}</strong>. Your email's security software checked the links in it, as it does, and a bug on our side took that check to mean "not this year". So if you saw a page saying you were out, that was us, not you.</p>
+<p>The bug is fixed, and you're back in the draw. 🎁</p>
+{{ facts(event) }}
+<p>One thing left to do: fill in your gift tag so your Santa knows what to get you.</p>
+{{ button(url, 'Fill in my tag ✏️') }}
+<p style="font-size:14px;color:#3d5a50">Would you rather just organise this year? You can drop out from your page any time before the draw.</p>
+{% endblock %}

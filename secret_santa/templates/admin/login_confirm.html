@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign in 🔑{% endblock %}
+{% block main %}
+<div class="center-page">
+  <div class="tag notched">
+    <span class="emoji-big">🔑</span>
+    <h2>One more click</h2>
+    <p class="lead" style="margin-top:18px">Press the button to sign in on this device.</p>
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn block" type="submit">Sign me in</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

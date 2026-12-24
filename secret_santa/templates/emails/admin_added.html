@@ -1,0 +1,9 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h, facts %}
+{% block preheader %}{{ added_by }} has added you as an organiser.{% endblock %}
+{% block body %}{{ h('You\'ve been promoted to elf 🧝') }}
+<p>{{ added_by }} has added you as {{ 'an editor' if role == 'editor' else 'a viewer' }} for <strong>{{ event.title }}</strong>. You'll see who's invited, who's in and who's bought. You won't see who's buying for whom. Nobody does.</p>
+{{ facts(event) }}
+{{ button(url, 'Open the organiser page') }}
+{% if my_url %}<p><strong>You're in the gift swap too 🎁</strong> Fill in your own tag so your Santa knows what to get you. Just organising? You can count yourself out on the organiser page.</p>
+{{ button(my_url, 'Fill in my tag', '#ffc83d', '#0a2a1f') }}{% endif %}
+<p style="color:#3d5a4f;font-size:14px">You'll be asked to sign in with your email. No password needed.</p>{% endblock %}

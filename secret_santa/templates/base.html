@@ -1,0 +1,48 @@
+{% from "_macros.html" import flashes, hat %}<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Secret Santa{% endblock %}</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b3d2e">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/santa.css') }}">
+  <script src="{{ url_for('static', filename='js/js-on.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/santa.js') }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="site">
+    <div class="lights" aria-hidden="true">
+      <svg viewBox="0 0 1440 64" preserveAspectRatio="none">
+        <path class="wire" d="M0 10 Q 90 40 180 12 T 360 12 T 540 12 T 720 12 T 900 12 T 1080 12 T 1260 12 T 1440 12"/>
+      </svg>
+      <svg viewBox="0 0 1440 64" preserveAspectRatio="xMidYMin slice">
+        {% set colours = ['#ff3b4e', '#ffc83d', '#b9f3dc', '#ff7ab6', '#7cc4ff'] %}
+        {% for i in range(24) %}
+          {% set x = 30 + i * 60 %}
+          {% set y = 18 + ((i % 3) * 5) %}
+          <g class="bulb" style="color: {{ colours[i % 5] }}">
+            <rect x="{{ x - 4 }}" y="{{ y - 6 }}" width="8" height="7" rx="2" fill="#04170f"/>
+            <ellipse cx="{{ x }}" cy="{{ y + 9 }}" rx="7" ry="11" fill="currentColor"/>
+          </g>
+        {% endfor %}
+      </svg>
+    </div>
+    <header class="bar">
+      <a class="wordmark" href="{{ url_for('public.home') }}">{{ hat() }}<span>Secret Santa</span></a>
+      <nav>{% block nav %}{% endblock %}</nav>
+    </header>
+    <main>
+      {{ flashes() }}
+      {% block main %}{% endblock %}
+    </main>
+    <footer class="foot">{% block footer %}Made with tinsel and mild panic. No ads, no tracking, no passwords. <a href="{{ url_for('public.lost') }}">Lost your link?</a>
+      <br>Created by David Monis-Weston.{% endblock %}</footer>
+  </div>
+</body>
+</html>

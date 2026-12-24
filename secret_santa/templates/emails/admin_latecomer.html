@@ -1,0 +1,4 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block body %}{{ h('A latecomer wants in 🛷') }}
+<p><strong>{{ latecomer.name }}</strong> ({{ latecomer.email }}) has joined {{ event.title }} after the draw. Pick someone who hasn't bought yet and ask them to swap. The site does the rest.</p>
+{{ button(url, 'Squeeze them in') }}{% endblock %}

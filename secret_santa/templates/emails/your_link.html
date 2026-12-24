@@ -1,0 +1,4 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block body %}{{ h('You\'re already in! 🎉') }}
+<p>Someone (hopefully you) just used the sign-up link for <strong>{{ event.title }}</strong> with this email. You were already in, so nothing has changed. Here's your page if you need it.</p>
+{{ button(url, 'Open my page') }}{% endblock %}

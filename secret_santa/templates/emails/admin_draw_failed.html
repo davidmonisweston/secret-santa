@@ -1,0 +1,5 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block body %}{{ h('The draw needs a hand ⚠️') }}
+<p>We tried to draw names for <strong>{{ event.title }}</strong> but couldn't: {{ reason }}</p>
+<p>Fix it on the organiser page (add people, loosen a never-match rule, or move the draw date), then press "Draw names now".</p>
+{{ button(url, 'Sort it out') }}{% endblock %}

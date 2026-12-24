@@ -1,0 +1,12 @@
+{% extends "emails/_layout.html" %}{% from "emails/_macros.html" import button, h %}
+{% block preheader %}{{ 'Your Secret Santa person has changed.' if changed else 'The hat has been shaken. Your person is waiting.' }}{% endblock %}
+{% block body %}
+{% if changed %}{{ h('Plot twist! 🔀') }}
+<p>Hi {{ participant.name | first_name }}. There's been a reshuffle (someone joined late or dropped out), and you've got a new person to buy for. Your old person is in safe hands.</p>
+{% else %}{{ h('🥁 Drumroll please…') }}
+<p>Hi {{ participant.name | first_name }}! Names have been drawn for <strong>{{ event.title }}</strong> and you've got someone. We're not putting their name in an email (screens are nosy), so click below to unwrap it.</p>
+{% endif %}
+{{ button(url, 'Unwrap my person 🎁', '#ffc83d', '#0a2a1f') }}
+<p>On your page you'll find what they love, their hard nos, where the gift needs to go, and a way to ask them anonymous questions.</p>
+<p style="background:#eef8f4;border-radius:12px;padding:14px 16px;font-size:15px"><strong>Budget:</strong> {{ event.currency }}{{ event.budget }}<br><strong>Gift swap:</strong> {{ event.exchange_at | nice }}{% if event.location_name %}, {{ event.location_name }}{% endif %}</p>
+{% endblock %}

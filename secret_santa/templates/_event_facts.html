@@ -1,0 +1,7 @@
+<dl class="facts">
+  <dt>Budget</dt><dd><strong>{{ money(event) }}</strong> max. Yes, really.</dd>
+  <dt>Names drawn</dt><dd>{{ (event.drawn_at or event.draw_at) | nice }}</dd>
+  <dt>Gift swap</dt><dd>{{ event.exchange_at | nice }}</dd>
+  {% if event.location_name %}<dt>Where</dt><dd>{{ event.location_name }}{% if event.location_address %}<br><span class="small">{{ event.location_address }}</span>{% endif %}</dd>{% endif %}
+  {% if event.collection_info %}<dt>Gift drop</dt><dd>{{ event.collection_info }}</dd>{% endif %}
+</dl>
